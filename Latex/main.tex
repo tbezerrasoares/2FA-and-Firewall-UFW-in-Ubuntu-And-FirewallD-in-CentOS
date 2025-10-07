@@ -1,0 +1,796 @@
+%author: Pedro Pinto; v3; july 2020
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+%\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{csquotes}
+\usepackage{comment}
+\usepackage{imakeidx}
+%tabela
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[margin=3cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[toc,acronym,nopostdot,nonumberlist]{glossaries}
+\usepackage{titling}
+\usepackage{tikzpagenodes}
+\usepackage[ddmmyyyy]{datetime}
+\usepackage{setspace}
+\usepackage{indentfirst}
+%\usepackage{caption}
+%para definir a localização das tabelas e imagens em modo strict
+%\usepackage{placeins}
+
+\usepackage{biblatex}
+\addbibresource{ref.bib}
+\makeglossaries
+\input{vars}
+\doublespacing
+
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.center)}]
+\node[anchor=center,xshift=-3cm,yshift=9cm]{\includegraphics[scale=0.25]{figs/MCiber-logo.pdf}};
+\node[anchor=center,xshift=3cm,yshift=8.3cm]{\includegraphics[scale=0.65]{figs/letter-MCiber.pdf}};
+\node[anchor=center,xshift=7cm,yshift=-12cm]{\includegraphics[scale=0.7]{figs/MCiber-end2.pdf}};
+\end{tikzpicture}
+
+\centering
+\vspace{7cm}
+\huge Two-Factor Authentication in Ubuntu, UFW in Ubuntu and FirewallD in CentOS\\
+\vspace{2cm}
+%\large a project/Thesis authored by\\
+\large a Practical Assignment report by\\
+\Large Sara Pinheiro, n.º 27806 \\
+\Large Tibério Soares, n.º 29311 \\
+\vspace{2cm}
+\large supervised by\\
+\large Prof. Silvestre Malta\\
+\vspace{1cm}
+\newdateformat{daymonthyear}{\THEDAY\ \monthname[\THEMONTH], \THEYEAR}
+\daymonthyear\today \\
+\vspace{1cm}
+\includegraphics[scale=0.4]{figs/ESTG-logo.png}
+%December, 2019
+%\large v2.3
+\end{titlepage}
+
+%\input{acro_list}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
+\begin{abstract}
+%context
+
+%problem
+
+%proposal
+
+%solution
+
+This report's objective is to show how a set of tools work to ensure two-factor authentication and create and test firewalls in Ubuntu and CentOS environments.
+
+
+\end{abstract}
+
+
+%insert index
+\tableofcontents
+\glsaddall
+\printglossary[type=\acronymtype]
+\printglossary[type=main,title={Glossary},toctitle={Glossary}]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Configure SSH to use two-factor authentication in Ubuntu 
+Lab}
+\label{chap:introduction}
+
+In this chapter it will be shown all steps following a tutorial found in Ubuntu web page \cite{ssh1} to configure SSH to use two-factor authentication in an Ubuntu environment.
+
+For this part of the assignment it was used Ubuntu 18.04 Server as the chosen environment.
+
+\section{Installing and configuring required packages}
+
+After Ubuntu is installed, it is necessary to start a terminal session and install the Google Authenticator PAM module. For this type the command \textit{sudo apt install libpam-google-authenticator}, as seen in figure \ref{fig:ssh1}.
+
+After installing the module, open the file \textit{sshd} with the command line \textit{sudo nano /etc/pam.d/sshd} (figure \ref{fig:ssh2}), and add the line as shown in the (figure \ref{fig:ssh3}). When exiting the text editor don't forget to save. 
+
+Insert \textit{sudo systemctl restart sshd.service} to restart the SSH daemon (figure \ref{fig:ssh4}.
+Use the command line as explained in figure \ref{fig:ssh17} to open the referred file, and alter the \textit{no} in the line \textit{ChallengeResponseAuthentication} to \textit{yes} and uncomment the line \textit{PasswordAuthentication yes} (figues \ref{fig:ssh5} and \ref{fig:ssh6}).
+
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_1.png}
+    \caption{Google Authenticator PAM module}
+    \label{fig:ssh1}
+\end{figure}
+
+
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_2.png}
+    \caption{/etc/pam.d/sshd file}
+    \label{fig:ssh2}
+\end{figure}
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_3.png}
+    \caption{Add the authorization for the Google Authenticator}
+    \label{fig:ssh3}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_4.png}
+    \caption{Restart the SSH daemon}
+    \label{fig:ssh4}
+\end{figure}
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_17.png}
+    \caption{open sshd config file}
+    \label{fig:ssh17}
+\end{figure}
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_5.png}
+    \caption{sshd config file before changes}
+    \label{fig:ssh5}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_6.png}
+    \caption{sshd config file after changes}
+    \label{fig:ssh6}
+\end{figure}
+
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Configure authentication}
+
+To use Google Authenticator, it is needed to install on a mobile device the Google Authenticator App (figure \ref{fig:ssh18}), here it was used the Version 5.20R4. Then, in the Ubuntu terminal, run the \textit{google-authenticator} command (figure \ref{fig:ssh7}) and it will appear a QR code, secret key, verification code and emergency scratch codes, as shown in figure \ref{ssh8}. After, a series of questions will be asked about the configuration. Below, there is suggestion of the configuration, which it was used in this assignment (figure \ref{fig:ssh12}:
+
+\begin{itemize}
+    \item Make tokens "time-base": yes
+    \item Update the google authenticator file: yes
+    \item Disallow multiple uses: yes
+    \item Increase the original generation time limit: yes
+    \item Enable rate-limiting: yes
+\end{itemize}
+
+After all this configurations are set, open the previously installed Google Authenticator App on a mobile device, click on the plus button at right bottom corner, and select \textit{Enter a set up key} (figure \ref{fig:ssh9}) - this step can be done by either scanning the QR code previously shown on the terminal or by entering a set up key, in this assignment it was chosen the option of the key -, then fill all the boxes as as shown in figure \ref{fig:ssh10} and press Add. A code will be shown to you (figure \ref{fig:ssh11}).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_18.png}
+    \caption{Google Authenticator App}
+    \label{fig:ssh18}
+\end{figure}
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_7.png}
+    \caption{Google authenticator file}
+    \label{fig:ssh7}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_8.png}
+    \caption{Key and codes generated by Google Authenticator}
+    \label{fig:ssh8}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_12.png}
+    \caption{Suggestion of configuration}
+    \label{fig:ssh12}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_9}
+    \caption{Google Authenticator App - Setup Key}
+    \label{fig:ssh9}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_10.jpg}
+    \caption{Google Authenticator App - Entering the personal key}
+    \label{fig:ssh10}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_11.png}
+    \caption{Google Authenticator App - Generated code}
+    \label{fig:ssh11}
+\end{figure}
+
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Testing Google Authenticator App}
+This section is all about testing the authenticator using SSH connection. For this, open the terminal and run the command \textit{sudo apt install telnetd} (figure \ref{fig:ssh13}. Then, find the IP Address of the machine (figure \ref{fig:ssh14}). After, do an SSH connection from another terminal (in this assignment it was used Windows terminal). When this connection was tried, it did not work, because the firewall for SSH connections was active, as such it was added an exception rule for this purpose (figure \ref{fig:ssh15}), and ran the command again. This time it did work, and it asked for the verification code that was given by the app. After inputting the verification code it was gained access to the Ubuntu machine, as it is seen in figure \ref{fig:ssh16}, showing that the test was a success!
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_13.png}
+    \caption{Installing telnet}
+    \label{fig:ssh13}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_14.png}
+    \caption{IP Address of the machine }
+    \label{fig:ssh14}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_15.png}
+    \caption{Allow ssh connection rule the firewall}
+    \label{fig:ssh15}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 1/ssh_16.png}
+    \caption{SSH connection from Windows terminal to the Ubuntu Machine using the verification code generated by Google Authenticator}
+    \label{fig:ssh16}
+\end{figure}
+
+\clearpage
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Firewall UFW in Ubuntu Lab}
+\label{cap:name1}
+
+In this chapter it will be demonstrated the use of Firewall UFW in an Ubuntu environment. For this, it was prepared three machines with Ubuntu Linux operating system (VM1 Client, VM2 Server and VM3 proxy).
+This Lab is divided in three steps:
+
+\begin{itemize}
+    \item Step 1 - Install necessary services
+    \item Step 2 - Configuring the Firewall
+    \item Step 3 - Evading Egress Filtering
+\end{itemize}
+
+
+\section{Step 1: Install necessary services.}
+\label{sec:sec21}
+
+First, it is necessary to install \textit{telnet} on both VM1 Client and VM2 Server machines by using the command \textit{sudo apt install telnetd} (figures \ref{fig:telned - client}, \ref{fig:telned - server command} and \ref{fig:telned - server}), connect both using SSH as demonstrated in figure \ref{fig:SSH-vm1 to vm2.png}, and enable UFW Firewall (figure \ref{fig:Enable UFW Firewall}).
+After, test a second SSH connection, in this case from VM1 to VM2 with the firewall enabled (figure \ref{fig:SSH-vm1 to vm2-firewall up.png}).
+In the default policy file found in \textit{/etc/default/ufw} change the line DEFAULT INPUT POLICY to ACCEPT as shown in figure \ref{fig:Change Default File}, and reset the the firewall with the command \textit{sudo ufw reset} (figure \ref{fig:Reset Firewall}).
+To check the status of the firewall use \textit{sudo ufw status}. If the it is inactive, type \textit{sudo ufw enable} and check the status again (figure \ref{fig:Enable Firewall}).
+Try telneting from VM1 Client to VM2 Server to test if it is working as demonstrated in figure \ref{fig:Try Telnetting}. Using SSH, connect from VM1 Client to VM3 Proxy (figure \ref{fig:SSH from VM1 to VM3}).
+On VM2 Server install \textit{apache2} by using the command line \textit{sudo apt install apache2} (figure \ref{fig:Install Apache}). Check Apache is on the firewall settings list (\textit{sudo ufw app list}), allow Apache on the firewall by adding a rule (\textit{sudo ufw allow 'Apache'}) and check the status (figure \ref{fig:Firewall Settings Apache}). Test an http connection between the browser and VM2 Server machine using the commands \textit{sudo systemctl status apache2} , \textit{hostname -I} (figure \ref{fig:Test Apache in Server}). If it works the image shown in figure \ref{fig:Apache in Browser} should appear.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/1-telned - client-2.png}
+    \caption{Install Telnet in VM1 Client}
+    \label{fig:telned - client}
+\end{figure}
+\clearpage
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/1-telned - server.png}
+    \caption{Install Telnet in VM2 Server Command}
+    \label{fig:telned - server command}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/1-telned - server-2.png}
+    \caption{Install Telnet in VM2 Server}
+    \label{fig:telned - server}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/2-SSH-vm1 to vm2.png}
+    \caption{SSH - VM1 to VM2}
+    \label{fig:SSH-vm1 to vm2.png}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/3-enable UFW firewall.png}
+    \caption{Enable UFW Firewall}
+    \label{fig:Enable UFW Firewall}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/4-SSH-vm1 to vm2-firewall up.png}
+    \caption{VM1 to VM2 with Firewall}
+    \label{fig:SSH-vm1 to vm2-firewall up.png}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/5-File default chage.png}
+    \caption{Change Default File}
+    \label{fig:Change Default File}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/6-reset firewall.png}
+    \caption{Reset Firewall}
+    \label{fig:Reset Firewall}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/7-enable UFW firewall.png}
+    \caption{Enable Firewall}
+    \label{fig:Enable Firewall}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/8-telnet vm1 to vm2.png}
+    \caption{Try Telnetting}
+    \label{fig:Try Telnetting}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/9-SSH-vm1 to vm3.png}
+    \caption{SSH from VM1 to VM3}
+    \label{fig:SSH from VM1 to VM3}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/b-1 install apache.png}
+    \caption{Install Apache}
+    \label{fig:Install Apache}
+\end{figure}
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/b-1 Firewall Apache.png}
+    \caption{Firewall Settings Apache}
+    \label{fig:Firewall Settings Apache}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 1/b-2 apache runnig.png}
+    \caption{Test Apache in Server}
+    \label{fig:Test Apache in Server}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.4]{figs/Part 2/Step 1/b-2 apache browser.png}
+    \caption{Apache in Browser}
+    \label{fig:Apache in Browser}
+\end{figure}
+
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Step 2: Configuring the Firewall.}
+\label{sec:sec22}
+To configure the firewall, open the VM1 Client terminal and add a rule to the firewall to deny access to the port 23 to prevent telneting using the command \textit{sudo ufw deny 23} (figure \ref{fig:Blocking Telnet in VM1}) and test if the rule is in effect by trying to telnet from the other two machines (VM2 Server and VM3 Proxy) to VM1 Client as shown in figures \ref{fig:Testing in VM2} and \ref{fig:Testing in VM3}.
+On VM2 Server, add a rule denying access from VM1 Client to the any port 23 (telnet), check if the rule was added (figure \ref{fig:Rule for Firewall VM2}) and test it (figure \ref{fig:Telnling VM1 to VM2}). To make sure the is rule only denies access to VM1 Client, try to telnet from VM3 Proxy to VM2 Server, which did work (figure \ref{fig:Telnling VM3 to VM2}).
+Again on VM1 Client terminal install Lynx browser with \textit{sudo apt install lynx} (figure \ref{fig:Install Lynx in VM1}) and browse the website located in the VM2 Server (figure \ref{fig:Apache Page}). To prevent VM1 Client from visiting the website hosted on VM2 Server add another rule to VM2 Server's firewall to deny access to port 80 which is the port assigned to HTTP protocol (figure \ref{fig:Setting of Firewall VM2}) and check it status (figure \ref{fig:Rule of Firewall VM2}). Test Lynx browser again and it won't be able to connect as it can be seen in figure \ref{fig:Testing Lynx Again}.
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/a-blocking telnet vm1.png}
+    \caption{Blocking Telnet in VM1}
+    \label{fig:Blocking Telnet in VM1}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/a-2 Testing in vm2.png}
+    \caption{Testing in VM2}
+    \label{fig:Testing in VM2}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/a-2 Testing in vm3.png}
+    \caption{Testing in VM3}
+    \label{fig:Testing in VM3}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/b-1 Rule for Firewall vm2.png}
+    \caption{Rule for Firewall VM2}
+    \label{fig:Rule for Firewall VM2}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/b- Telnling vm1 to vm2.png}
+    \caption{Telneting VM1 to VM2}
+    \label{fig:Telnling VM1 to VM2}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/b- Telnling vm3 to vm2.png}
+    \caption{Telneting VM3 to VM2}
+    \label{fig:Telnling VM3 to VM2}
+\end{figure}
+
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/c-1 Install Lynx.png}
+    \caption{Install Lynx in VM1}
+    \label{fig:Install Lynx in VM1}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.4]{figs/Part 2/Step 2/c-1 Apache page in VM2.png}
+    \caption{Apache Page}
+    \label{fig:Apache Page}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/c-2 Setting of Firewall VM2 Block VM1 port 80.png}
+    \caption{Setting of Firewall VM2}
+    \label{fig:Setting of Firewall VM2}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.7]{figs/Part 2/Step 2/c-2 Rule of Firewall VM2.png}
+    \caption{Rule of Firewall VM2}
+    \label{fig:Rule of Firewall VM2}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 2/C-3 Testing Lynx with Firewall Set.png}
+    \caption{Testing Lynx Again}
+    \label{fig:Testing Lynx Again}
+\end{figure}
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Step 3: Evading Egress Filtering.}
+\label{sec:sec33}
+In this last step it will be bypassed the egress filtering, contrary to what was done in Step 2 (\ref{sec:sec22}), in which egress filtering techniques were used.
+First, establish an SSH Tunnel between VM1 Client's port 8000 and VM3 Proxy's port 22, with the goal of forwarding traffic to \textit{telnetd} in VM2 Server (figure \ref{fig:SSH Tunnel VM1 to VM3}). Next, On VM1 Client, telnet localhost:8000 and access telnet port from VM2 Server bypassing through VM3 Proxy (\ref{fig:Telnet VM1 to VM2 with VM3}).
+For this assignment it was chosen port 8080 to test this process again. As such, it was established an SSH Tunnel between VM1 Client port 8080 and VM3 Proxy port 22. After, it was used SSH tunnel to access lynx browser on VM2 Server, which this connection was established, despite the firewall rules that where configured in the last step (\ref{sec:sec22}), as shown in figure \ref{fig:SSH Tunnel Access Page in VM2 with VM1}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 3/a-1 SSH Tunnel VM1 to VM3.png}
+    \caption{SSH Tunnel VM1 to VM3}
+    \label{fig:SSH Tunnel VM1 to VM3}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 3/b-1 Telnet VM1 to VM2 with VM3.png}
+    \caption{Telnet VM1 to VM2 with VM3}
+    \label{fig:Telnet VM1 to VM2 with VM3}
+\end{figure}
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 3/c-1 SSH Tunnel VM1 to VM3 with Port 8080.png}
+    \caption{SSH Tunnel VM1 to VM3 with Port 8080}
+    \label{fig:SSH Tunnel VM1 to VM3 with Port 8080}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 2/Step 3/c-2 Acess Page in VM2 with VM1.png}
+    \caption{SSH Tunnel Access Page in VM2 with VM1}
+    \label{fig:SSH Tunnel Access Page in VM2 with VM1}
+\end{figure}
+\clearpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+THis chapter showed it is possible to verify how UFW Firewall works in Ubuntu and its configurations. In this way, it was possible to study the flaws and strengths, and understand its operations and applications.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
+\chapter{Firewalld in Centos}
+\label{cap:name3}
+
+For this chapter, the main goal is to configure the firewall on a CentOS environment, using \textit{Firewalld}. As such, the chapter proposes six scenarios:
+\begin{itemize}
+    \item Scenario 1 - Everything has access to httpd service
+    \item Scenario 2 - Deny access to everything
+    \item Scenario 3 - Allow access to httpd on both interfaces
+    \item Scenario 4 - Allow access to httpd only on connection coming from local boxes
+    \item Scenario 5 - On internal zone give only access to Box 1
+    \item Scenario 6 - Configure Webserver to act like a default gateway router for Box Lan
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%
+\section{Install necessary services.}
+\label{sec:sec31}
+First update the machine's repository by using the command \textit{sudo yum update httpd} (figure \ref{fig:Update repository}), then install HTTPD as shown in figure \ref{fig:Install httpd} and check its status (figure \ref{fig:Status httpd}. Create \textit{index.html} (figure \ref{fig:Create index.html}) and test HTTPD (figure \ref{fig:Test HTTPD}).
+
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/1-a - Update repository.png}
+    \caption{Update repository}
+    \label{fig:Update repository}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/1-b - Install httpd.png}
+    \caption{Install HTTPD}
+    \label{fig:Install httpd}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/1-b - Status httpd.png}
+    \caption{Status HTTPD}
+    \label{fig:Status httpd}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.5]{figs/Part 3/1-c -Create index.html .png}
+    \caption{Create index.html}
+    \label{fig:Create index.html}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/1-d -Test httpd .png}
+    \caption{Test HTTPD}
+    \label{fig:Test HTTPD}
+\end{figure}
+
+In the scenarios bellow, all steps to achieve its main goals are demonstrated in the figures within each scenario.
+
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%
+\section{Scenario 1 – Everything have access to httpd service}
+\label{sec:sec32}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.7]{figs/Part 3/2-a Apache Port Running.png}
+    \caption{Apache Port Running}
+    \label{fig:Apache Port Running}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/2-d Stop FirewallD.png}
+    \caption{Stop FirewallD}
+    \label{fig:Stop FirewallD}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/2-d -Test httpD in Browser .png}
+    \caption{Test http in Browser}
+    \label{fig:Test http in Browser}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/2-d -Test httpd in Box1.png}
+    \caption{Test http in Box1}
+    \label{fig:Test httpd in Box1}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/2-d -Test httpd in Box2.png}
+    \caption{Test http in Box2}
+    \label{fig:Test http in Box2}
+\end{figure}
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%
+\section{Scenario 2 – Deny access to everything}
+\label{sec:sec33}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.7]{figs/Part 3/3-a Starting FirewallD.png}
+    \caption{Starting FirewallD}
+    \label{fig:Starting FirewallD}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/3-b Public as the Default Zone.png}
+    \caption{Public as the Default Zone}
+    \label{fig:Public as the Default Zone}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.5]{figs/Part 3/3-d Webserver Using the Browser.png}
+    \caption{Webserver Using the Browser}
+    \label{fig:Webserver Using the Browser}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/3-d Accessing Webserver to Box1.png}
+    \caption{Accessing Webserver to Box1}
+    \label{fig:Accessing Webserver to Box1}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/3-d Accessing Webserver to Box2.png}
+    \caption{Accessing Webserver to Box2}
+    \label{fig:Accessing Webserver to Box2}
+\end{figure}
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%
+\section{Scenario 3 – allow access to httpd on both interfaces}
+\label{sec:sec34}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.7]{figs/Part 3/4-a Configure Firewalld.png}
+    \caption{Configure FirewallD}
+    \label{fig:Configure FirewallD}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/4-b Acesse Webserver via Browser.png}
+    \caption{Access Webserver through Browser}
+    \label{fig:Configure FirewallD}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/4-b Acesse Webserver to Box1.png}
+    \caption{Access Webserver through Box1}
+    \label{fig:Configure FirewallD}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/4-b Acesse Webserver to Box2.png}
+    \caption{Access Webserver through Box2}
+    \label{fig:Configure FirewallD}
+\end{figure}
+\clearpage
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Scenario 4 – allow access to httpd only on connection coming from local boxes}
+\label{sec:sec35}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.7]{figs/Part 3/5-a Config Firewall Public Interface eth0.png}
+    \caption{Set up eth0 in Public}
+    \label{fig:Set up eth0}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.7]{figs/Part 3/5-a Config Firewall Public Interface eth1.png}
+    \caption{Set up eth1 in Internal}
+    \label{fig:Set up eth0}
+\end{figure}
+\clearpage
+
+
+
+%%%%%%%%%%%%%%%%%%
+\section{Scenario 5 – on internal zone give only access to Box1}
+\label{sec:sec36}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/6-a Acess only Box1.png}
+    \caption{Access Only Box1}
+    \label{fig:Access Only Box1}
+\end{figure}
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Scenario 6 – Configure Webserver to act like a default gateway router for Box Lan}
+\label{sec:sec37}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.8]{figs/Part 3/7-a Make a Route for ETH1 Interface.png}
+    \caption{Make a Route}
+    \label{fig:Make a Route}
+\end{figure}
+\clearpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+In this chapter, it was shown how FirewallD works on CentOS, its configuration and management. Also, it was learnt how to use, apply and configure zones in two different network interfaces, which are all necessary know in order to confiregure a firewall properly in an CentOS environment.
+
+
+\addcontentsline{toc}{chapter}{References}
+\printbibliography[title={References}]
+\vspace{2cm}
+\input{disclaimer.tex}
+
+\end{document}
